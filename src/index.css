@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-bg: #0A0A0B;
+  --color-brand-surface: #161618;
+  --color-brand-border: #2D2D30;
+  --color-brand-accent: #FF3B30;
+  --color-brand-success: #34C759;
+  --color-brand-info: #007AFF;
+  --color-brand-muted: #8E8E93;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-bg text-white antialiased;
+  }
+}
+
+@layer components {
+  .tech-card {
+    @apply bg-brand-surface border border-brand-border rounded-lg overflow-hidden transition-all duration-300;
+  }
+  
+  .tech-card:hover {
+    @apply border-brand-muted/50 shadow-[0_0_20px_rgba(255,255,255,0.03)];
+  }
+
+  .scan-line {
+    @apply absolute left-0 w-full h-[2px] bg-brand-accent/40 shadow-[0_0_10px_#FF3B30] z-10 pointer-events-none;
+    animation: scan 3s linear infinite;
+  }
+
+  @keyframes scan {
+    0% { top: 0%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  .glow-red {
+    @apply shadow-[0_0_15px_rgba(255,59,48,0.3)];
+  }
+  
+  .glow-green {
+    @apply shadow-[0_0_15px_rgba(52,199,89,0.3)];
+  }
+}

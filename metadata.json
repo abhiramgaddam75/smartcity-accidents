@@ -1,0 +1,7 @@
+{
+  "name": "SmartCity Accident Detection",
+  "description": "Advanced Deep Learning Ensemble Framework for real-time traffic accident detection and emergency response in smart cities.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

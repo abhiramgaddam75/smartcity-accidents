@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: cameras
+    // Fields: id (string), location (string), status (string), lastHeartbeat (timestamp)
+    //
+    // Collection: accidents
+    // Fields: id (string), cameraId (string), timestamp (timestamp), severity (string), confidence (number), status (string), imageSnapshot (string)
+    //
+    // Collection: alerts
+    // Fields: id (string), accidentId (string), timestamp (timestamp), recipient (string), status (string)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "siritallapelli07@gmail.com" ||
+         exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidCamera(data) {
+      return data.location is string &&
+             data.status in ['active', 'inactive'];
+    }
+
+    function isValidAccident(data) {
+      return data.cameraId is string &&
+             data.severity in ['low', 'medium', 'high', 'critical'] &&
+             data.confidence is number &&
+             data.status in ['detected', 'verified', 'resolved'];
+    }
+
+    function isValidAlert(data) {
+      return data.accidentId is string &&
+             data.recipient is string &&
+             data.status in ['sent', 'received', 'responded'];
+    }
+
+    // Rules
+    match /cameras/{cameraId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /accidents/{accidentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidAccident(request.resource.data);
+      allow update: if isAuthenticated() && isValidAccident(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /alerts/{alertId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidAlert(request.resource.data);
+      allow update: if isAuthenticated() && isValidAlert(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

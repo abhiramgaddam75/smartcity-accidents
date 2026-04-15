@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "Camera": {
+      "title": "Camera",
+      "description": "Surveillance camera in the smart city network.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the camera." },
+        "location": { "type": "string", "description": "Geographical location or street name." },
+        "status": { "type": "string", "enum": ["active", "inactive"], "description": "Current status of the camera." },
+        "lastHeartbeat": { "type": "string", "format": "date-time", "description": "Last time the camera sent a heartbeat." }
+      },
+      "required": ["id", "location", "status"]
+    },
+    "Accident": {
+      "title": "Accident",
+      "description": "A detected traffic accident event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the accident." },
+        "cameraId": { "type": "string", "description": "ID of the camera that detected the accident." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Time of detection." },
+        "severity": { "type": "string", "enum": ["low", "medium", "high"], "description": "Estimated severity of the accident." },
+        "confidence": { "type": "number", "description": "Confidence score of the detection (0-1)." },
+        "status": { "type": "string", "enum": ["detected", "verified", "resolved"], "description": "Current status of the accident response." },
+        "imageSnapshot": { "type": "string", "description": "Base64 encoded image snapshot of the accident." }
+      },
+      "required": ["id", "cameraId", "timestamp", "severity", "confidence", "status"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "An emergency alert sent to authorities.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the alert." },
+        "accidentId": { "type": "string", "description": "ID of the related accident." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Time the alert was sent." },
+        "recipient": { "type": "string", "description": "Authority recipient (e.g., Police, EMS)." },
+        "status": { "type": "string", "enum": ["sent", "received", "responded"], "description": "Current status of the alert." }
+      },
+      "required": ["id", "accidentId", "timestamp", "recipient", "status"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "System configuration settings.",
+      "type": "object",
+      "properties": {
+        "detectionSensitivity": { "type": "number", "description": "Sensitivity of AI detection (0-1)." },
+        "alertRecipients": { "type": "array", "items": { "type": "string" }, "description": "List of emails/phone numbers for alerts." },
+        "autoAlert": { "type": "boolean", "description": "Whether to automatically send alerts on detection." },
+        "retentionDays": { "type": "integer", "description": "Days to keep accident records." }
+      },
+      "required": ["detectionSensitivity", "alertRecipients", "autoAlert", "retentionDays"]
+    }
+  },
+  "firestore": {
+    "/cameras/{cameraId}": {
+      "schema": "Camera",
+      "description": "Collection of traffic cameras."
+    },
+    "/accidents/{accidentId}": {
+      "schema": "Accident",
+      "description": "Collection of detected accidents."
+    },
+    "/alerts/{alertId}": {
+      "schema": "Alert",
+      "description": "Collection of emergency alerts."
+    },
+    "/settings/{settingId}": {
+      "schema": "Settings",
+      "description": "System settings collection."
+    }
+  }
+}
